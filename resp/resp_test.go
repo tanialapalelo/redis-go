@@ -245,19 +245,19 @@ func TestReadUnknownType(t *testing.T) {
 }
 
 func TestReadArrayMissingItems(t *testing.T) {
-    input := "*2\r\n"
-    r := bufio.NewReader(strings.NewReader(input))
-    _, err := Read(r)
-    if !errors.Is(err, io.ErrUnexpectedEOF) {
-       t.Fatalf("got err %v, want io.ErrUnexpectedEOF", err)
-    }
+	input := "*2\r\n"
+	r := bufio.NewReader(strings.NewReader(input))
+	_, err := Read(r)
+	if !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("got err %v, want io.ErrUnexpectedEOF", err)
+	}
 }
 
 func TestReadGarbage(t *testing.T) {
-    input := "hello\r\n"
-    r := bufio.NewReader(strings.NewReader(input))
-    _, err := Read(r)
-    if !errors.Is(err, ErrProtocol) {
-       t.Fatalf("got err %v, want ErrProtocol", err)
-    }
+	input := "hello\r\n"
+	r := bufio.NewReader(strings.NewReader(input))
+	_, err := Read(r)
+	if !errors.Is(err, ErrProtocol) {
+		t.Fatalf("got err %v, want ErrProtocol", err)
+	}
 }

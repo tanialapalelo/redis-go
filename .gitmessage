@@ -1,0 +1,29 @@
+
+
+# ── Conventional Commits ────────────────────────────────────────────
+# <type>(<scope>): <subject>
+#
+# <body: WHY this change, wrapped at 72 chars (optional for tiny ones)>
+#
+# Refs: issue-NN
+#
+# type:    feat | fix | test | refactor | docs | chore | perf
+# scope:   resp | store | server | aof | bench | readme | repo | workflow
+# subject: imperative ("add", not "added"), lowercase, no period,
+#          whole first line <= 72 chars
+#
+# Example:
+#   feat(store): expire keys passively on read
+#
+#   Keys are checked against the clock on every GET instead of using
+#   timers, so no background goroutine is needed for v1.
+#
+#   Refs: issue-03
+#
+# ── Before committing ───────────────────────────────────────────────
+# [ ] go test ./... and go test -race ./... pass
+# [ ] tried it with redis-cli -p 6380 (if behaviour changed)
+# [ ] LEARN issue: I wrote this code myself
+# [ ] AFK+TEACHBACK issue: teach-back passed
+# [ ] subject is imperative, lowercase, no period, <= 72 chars
+# [ ] no Co-Authored-By line

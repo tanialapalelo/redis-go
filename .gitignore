@@ -1,0 +1,9 @@
+# AOF data files
+*.aof
+
+# Built binary
+/redis-go
+
+# Benchmark scratch
+/bench/tmp/
+.DS_Store

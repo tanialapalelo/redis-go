@@ -5,6 +5,7 @@ A small Redis-compatible server in Go (PING, ECHO, GET, SET with PX/PXAT, AOF), 
 ## Rules
 - **Issues tagged `LEARN`: never write implementation code.** Use the `tutor` skill: hints, questions, explain errors, write tests only if asked. Tania writes the code.
 - Issues tagged `AFK` or `AFK+TEACHBACK` may be implemented by an agent (via `ralph/once.sh`). After an `AFK+TEACHBACK` issue, run the `teach-back` skill.
+- After every slice: `ralph/review.sh issues/NN-*.md` (fresh-context review, report only). Every few slices and before v1 is done: the `improve-codebase-architecture` skill.
 - Go standard library only. No third-party dependencies.
 - TDD: write a failing test first, then the code.
 

@@ -36,6 +36,22 @@ func Arr(vs ...Value) Value {
 	return Value{Type: Array, Array: vs}
 }
 
+func Simple(s string) Value {
+	return Value{Type: SimpleString, Str: s}
+}
+
+func Err(msg string) Value {
+	return Value{Type: Error, Str: msg}
+}
+
+func Int(n int64) Value {
+	return Value{Type: Integer, Int: n}
+}
+
+func NullBulk() Value {
+	return Value{Type: BulkString, Null: true}
+}
+
 func readLine(r *bufio.Reader) (string, error) {
 	s, err := r.ReadString('\n')
 	if errors.Is(err, io.EOF) {
@@ -132,4 +148,40 @@ func Read(r *bufio.Reader) (Value, error) {
 		return Value{}, fmt.Errorf("unexpected RESP type: %w", ErrProtocol)
 	}
 
+}
+
+func Write(w io.Writer, v Value) error {
+
+	switch v.Type {
+	case SimpleString:
+		_, err := fmt.Fprintf(w, "+%s\r\n", v.Str)
+		return err
+	case Error:
+		_, err := fmt.Fprintf(w, "-%s\r\n", v.Str)
+		return err
+	case Integer:
+		_, err := fmt.Fprintf(w, ":%d\r\n", v.Int)
+		return err
+	case BulkString:
+		if v.Null {
+			_, err := fmt.Fprintf(w, "$%d\r\n", -1)
+			return err
+		}
+		_, err := fmt.Fprintf(w, "$%d\r\n%s\r\n", len(v.Str), v.Str)
+		return err
+	case Array:
+		_, err := fmt.Fprintf(w, "*%d\r\n", len(v.Array))
+		if err != nil {
+			return err
+		}
+		for _, item := range v.Array {
+			err := Write(w, item)
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	default:
+		return nil
+	}
 }

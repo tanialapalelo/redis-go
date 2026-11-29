@@ -2,6 +2,7 @@ package resp
 
 import (
 	"bufio"
+	"bytes"
 	"errors"
 	"io"
 	"reflect"
@@ -259,5 +260,48 @@ func TestReadGarbage(t *testing.T) {
 	_, err := Read(r)
 	if !errors.Is(err, ErrProtocol) {
 		t.Fatalf("got err %v, want ErrProtocol", err)
+	}
+}
+
+// ---------- Write + Read round trip ----------
+//
+// Whatever Write puts on the wire, Read must turn back into the same Value.
+
+func TestRoundTrip(t *testing.T) {
+	tests := []struct {
+		name string
+		v    Value
+	}{
+		{"simple string", Simple("OK")},
+		{"error", Err("ERR x")},
+		{"integer", Int(42)},
+		{"negative integer", Int(-7)},
+		{"bulk with spaces and CRLF", Bulk("a b\r\nc")},
+		{"empty bulk", Bulk("")},
+		{"null bulk", NullBulk()},
+		// Written out explicitly: Arr() gives a nil slice, but Read gives an
+		// empty slice, and reflect.DeepEqual tells them apart.
+		{"empty array", Value{Type: Array, Array: []Value{}}},
+		{"array of bulk and integer", Arr(Bulk("x"), Int(1))},
+		{"array with null bulk", Arr(NullBulk(), Bulk("x"))},
+		{"nested array", Arr(Arr(Bulk("a")), Bulk("b"))},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var buf bytes.Buffer
+
+			if err := Write(&buf, tc.v); err != nil {
+				t.Fatalf("Write: %v", err)
+			}
+			got, err := Read(bufio.NewReader(&buf))
+			if err != nil {
+				t.Fatalf("Read: %v", err)
+			}
+
+			if !reflect.DeepEqual(got, tc.v) {
+				t.Fatalf("got %+v, want %+v", got, tc.v)
+			}
+		})
 	}
 }
